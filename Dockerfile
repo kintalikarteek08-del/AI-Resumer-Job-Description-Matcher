@@ -1,8 +1,8 @@
 FROM node:20-slim AS client-build
 
 WORKDIR /app/client
-COPY client/package.json client/package-lock.json ./
-RUN npm ci
+COPY client/package*.json ./
+RUN npm install
 COPY client/ ./
 RUN npm run build
 
@@ -11,8 +11,8 @@ FROM node:20-slim AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+COPY package*.json ./
+RUN npm install --omit=dev
 
 COPY server/ ./server/
 RUN npm run check:server
