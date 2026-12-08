@@ -1,6 +1,6 @@
 const { GoogleGenAI, Type } = require("@google/genai");
 
-const MODEL = "gemini-3.5-flash-lite";
+const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 
 const responseSchema = {
   type: Type.OBJECT,
@@ -39,6 +39,31 @@ const responseSchema = {
     "improvedBullets",
   ],
 };
+
+async function generateWithFallback(ai, prompt) {
+  let lastError;
+  for (const model of MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema,
+            temperature: 0.3,
+          },
+        });
+      } catch (err) {
+        lastError = err;
+        const isTransient = err?.status === 503 || err?.status === 429;
+        if (!isTransient) throw err;
+        await new Promise((r) => setTimeout(r, attempt * 1000));
+      }
+    }
+  }
+  throw lastError;
+}
 
 function parseJsonSafely(responseText) {
   if (typeof responseText !== "string") {
@@ -88,14 +113,7 @@ async function analyzeResumeMatch(resumeText, jobDescription) {
     `Job description:\n${JSON.stringify(jobDescription)}`,
   ].join("\n\n");
 
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema,
-    },
-  });
+  const response = await generateWithFallback(ai, prompt);
 
   return parseJsonSafely(response.text || "");
 }
