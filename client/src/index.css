@@ -1,0 +1,48 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #263b33;
+  background: #f5f7f3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #263b33;
+  --teal: #277160;
+  --mint: #5aa585;
+  --muted: #748179;
+  --line: #e2e8e2;
+  --error: #b54747;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(218, 234, 221, 0.62), transparent 50%),
+    #f5f7f3;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(39, 113, 96, 0.18);
+}
